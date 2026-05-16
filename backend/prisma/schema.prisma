@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////
+// ENUM
+//////////////////////////////////////////////////
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN_OPS
+}
+
+enum RentType {
+  DAILY
+  HOURLY
+}
+
+enum UnitStatus {
+  AVAILABLE
+  MAINTENANCE
+  BOOKED
+  UNAVAILABLE
+}
+
+enum BookingStatus {
+  HOLD
+  PENDING_PAYMENT
+  PARTIAL_PAID
+  PAID
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum PaymentType {
+  DP
+  FULL
+}
+
+//////////////////////////////////////////////////
+// USER
+//////////////////////////////////////////////////
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String
+  photo     String?
+  isVerified Boolean @default(false)
+  isActive   Boolean @default(true)
+  lastLogin  DateTime?
+  createdAt DateTime @default(now())
+
+  // Reset password
+  resetToken    String?
+  resetTokenExp DateTime?
+
+  bookings Booking[]
+}
+
+//////////////////////////////////////////////////
+// ADMIN
+//////////////////////////////////////////////////
+
+model Admin {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  role      AdminRole @default(ADMIN_OPS)
+  createdAt DateTime  @default(now())
+}
+
+//////////////////////////////////////////////////
+// SERVICE
+//////////////////////////////////////////////////
+
+model Service {
+  id        Int      @id @default(autoincrement())
+  name      String
+  category  String
+  rentType  RentType @default(DAILY)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  image String?
+
+  units Unit[]
+}
+
+//////////////////////////////////////////////////
+// UNIT
+//////////////////////////////////////////////////
+
+model Unit {
+  id        Int        @id @default(autoincrement())  // ✅ Sudah ada @id
+  serviceId Int
+  name      String
+  description String?
+  price     Int
+  capacity  Int?
+  status    UnitStatus @default(AVAILABLE)
+
+  // Diskon
+  discountType     String?
+  discountValue    Int?
+  isDiscountActive Boolean @default(false)
+
+  service  Service   @relation(fields: [serviceId], references: [id])
+  bookings Booking[]
+  images   UnitImage[]
+}
+
+//////////////////////////////////////////////////
+// TIMESLOT
+//////////////////////////////////////////////////
+
+model TimeSlot {
+  id        Int     @id @default(autoincrement())
+  startTime String
+  endTime   String
+  isActive  Boolean @default(true)
+
+  bookings Booking[]
+}
+
+//////////////////////////////////////////////////
+// BOOKING
+//////////////////////////////////////////////////
+
+model Booking {
+  id          Int      @id @default(autoincrement())
+  bookingCode String   @unique
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  unitId Int
+  unit   Unit @relation(fields: [unitId], references: [id])
+
+  timeSlotId Int?
+  timeSlot   TimeSlot? @relation(fields: [timeSlotId], references: [id])
+
+  namaPemesan String
+  phone       String
+
+  bookingDate DateTime
+
+  totalPrice      Int
+  dpAmount        Int
+  remainingAmount Int
+
+  status    BookingStatus @default(PENDING_PAYMENT)
+  createdAt DateTime      @default(now())
+
+  expiredAt DateTime?
+
+  qrCode  String?
+  invoice String?
+
+  payments Payment[]
+}
+
+//////////////////////////////////////////////////
+// PAYMENT
+//////////////////////////////////////////////////
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  bookingId Int
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+
+  type   PaymentType
+  amount Int
+
+  transactionId String?
+  method        String?
+
+  status    PaymentStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+}
+
+//////////////////////////////////////////////////
+// UNIT IMAGE
+//////////////////////////////////////////////////
+
+model UnitImage {
+  id        Int      @id @default(autoincrement())
+  unitId    Int
+  imageUrl  String
+  createdAt DateTime @default(now())
+
+  unit Unit @relation(fields: [unitId], references: [id])
+}
+
+//////////////////////////////////////////////////
+// EVENT
+//////////////////////////////////////////////////
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  image       String
+  date        DateTime
+  location    String
+  type        String
+  createdAt   DateTime @default(now())
+}

@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+
+@keyframes scrollRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scrollLeft {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-scroll-right {
+  animation: scrollRight 25s linear infinite;
+}
+
+.animate-scroll-left {
+  animation: scrollLeft 25s linear infinite;
+}
+
+@keyframes scroll-right {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-scroll-right {
+  animation: scroll-right 30s linear infinite;
+}
+
+.animate-scroll-left {
+  animation: scroll-left 30s linear infinite;
+}
+
+
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* DARK MODE DATEPICKER */
+.react-datepicker {
+  @apply bg-[#071a16] text-white border border-white/10 rounded-xl;
+}
+
+.react-datepicker__header {
+  @apply bg-transparent border-b border-white/10;
+}
+
+.react-datepicker__current-month {
+  @apply text-[#C9A86A] font-semibold;
+}
+
+.react-datepicker__day-name {
+  @apply text-gray-400;
+}
+
+.react-datepicker__day {
+  @apply text-gray-200;
+}
+
+.react-datepicker__day:hover {
+  @apply bg-[#C9A86A]/20 rounded-full;
+}
+
+.react-datepicker__day--selected {
+  @apply bg-[#C9A86A] text-black;
+}
+
+.react-datepicker__day--keyboard-selected {
+  @apply bg-[#C9A86A] text-black;
+}
+
+/* NAV ARROW */
+.react-datepicker__navigation-icon::before {
+  border-color: #C9A86A;
+}
+
+.react-datepicker {
+  background: transparent;
+  border: none;
+  color: white;
+}
+
+.react-datepicker__header {
+  background: transparent;
+  border: none;
+}
+
+.react-datepicker__day {
+  color: white;
+  border-radius: 8px;
+}
+
+/* Prevent CLS on images */
+img {
+  content-visibility: auto;
+  contain: paint;
+}
+
+/* Fixed aspect ratio untuk gambar hero */
+.hero-section {
+  background-color: #0A1A16;
+  contain: paint;
+}
+
+/* Optimasi rendering */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent layout shift on fonts */
+body {
+  font-display: swap;
+}
+
+/* Smooth scroll tapi tidak mengganggu LCP */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
